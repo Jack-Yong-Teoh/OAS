@@ -1,0 +1,70 @@
+version: "3.8"
+
+services:
+  # MySQL Database Service
+  mysql:
+    image: mysql:8.0
+    container_name: oas_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: oas
+      MYSQL_USER: oas_user
+      MYSQL_PASSWORD: oas_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./setup.sql:/docker-entrypoint-initdb.d/setup.sql
+    networks:
+      - oas_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+      interval: 10s
+
+  # PHP Apache Service
+  php:
+    build: .
+    container_name: oas_php
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DATABASE_USERNAME: oas_user
+      DATABASE_PASSWORD: oas_password
+      DATABASE_PORT: 3306
+      SYSTEM_EMAIL_USERNAME: ${SYSTEM_EMAIL_USERNAME:-your-email@gmail.com}
+      SYSTEM_EMAIL_PASSWORD: ${SYSTEM_EMAIL_PASSWORD:-your-app-password}
+    ports:
+      - "80:80"
+    volumes:
+      - .:/var/www/html
+    networks:
+      - oas_network
+    restart: unless-stopped
+
+  # PhpMyAdmin Service (optional - for database management)
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: oas_phpmyadmin
+    depends_on:
+      - mysql
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: oas_user
+      PMA_PASSWORD: oas_password
+      PMA_ROOT_PASSWORD: rootpassword
+    ports:
+      - "8080:80"
+    networks:
+      - oas_network
+    restart: unless-stopped
+
+networks:
+  oas_network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+    driver: local

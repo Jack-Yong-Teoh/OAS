@@ -10,7 +10,7 @@ class Database
     private string $host;
     private string $port;
 
-    public function __construct(string $dbname, string $username, string $password, string $host = 'localhost', string $port = DATABASE_PORT)
+    public function __construct(string $dbname, string $username, string $password, string $host = DATABASE_HOST, string $port = DATABASE_PORT)
     {
         $this->dbname = $dbname;
         $this->username = $username;

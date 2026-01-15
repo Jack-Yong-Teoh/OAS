@@ -49,7 +49,9 @@ function loginUser($conn, $email, $password)
 
             unset($adminData["password"]);
             unset($adminData["icNumber"]);
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             $_SESSION["admin"] = $adminData;
             unset($_SESSION["alumni"]);
             header("location: /admin");

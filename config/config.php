@@ -26,13 +26,14 @@ function exception_handler($exception) {
  set_exception_handler('exception_handler');
 
 // Change according to your needs, oas is the name of the database created in setup.sql
-define('DATABASE_NAME', 'oas');
-define('DATABASE_USERNAME', 'ENTER YOUR DATABASE USERNAME');
-define('DATABASE_PASSWORD', 'ENTER YOUR DATABASE PASSWORD');
-define('DATABASE_PORT', 'ENTER YOUR DATABASE PORT NUMBER');
+define('DATABASE_NAME', 'OAS'); // Note: MySQL is case-sensitive on Linux/Docker
+define('DATABASE_HOST', 'mysql'); // Use 'mysql' for Docker, 'localhost' for local
+define('DATABASE_USERNAME', 'oas_user');
+define('DATABASE_PASSWORD', 'oas_password');
+define('DATABASE_PORT', '3306');
 //SYSTEM_EMAIL_USERNAME & SYSTEM_EMAIL_PASSWORD will be used to send email to user
-define('SYSTEM_EMAIL_USERNAME', 'ENTER YOUR SYSTEM EMAIL');
-define('SYSTEM_EMAIL_PASSWORD', 'ENTER YOUR SYSTEM EMAIL PASSWORD');
+define('SYSTEM_EMAIL_USERNAME', 'your-email@gmail.com');
+define('SYSTEM_EMAIL_PASSWORD', 'your-app-specific-password');
 
 ##################################################### APP CONSTANTS ####################################################
 

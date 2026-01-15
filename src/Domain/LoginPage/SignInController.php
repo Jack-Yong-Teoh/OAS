@@ -38,7 +38,9 @@ function loginUser($conn, $email, $password)
     } else if($checkpassword === true){
             unset($alumniData["password"]);
             unset($alumniData["icNumber"]);
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             $_SESSION["alumni"] = $alumniData;
             unset($_SESSION["admin"]);
             header("location: /home");

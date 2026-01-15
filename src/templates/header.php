@@ -44,6 +44,10 @@
   {
     return isset($_SESSION['alumni']) && !empty($_SESSION['alumni']);
   }
+  
+  // Initialize server_error variable
+  $server_error = false;
+  
   try {
     $db = new Database(DATABASE_NAME, DATABASE_USERNAME, DATABASE_PASSWORD);
     if (isAlumni()) {
@@ -53,11 +57,9 @@
       $alumni_event_model = new AlumniEventModel($db->getConnection());
       $all_events = $event_model->getAll();
       $all_alumni_events = $alumni_event_model->getAllEventInfoByAlumniId($_SESSION['alumni']['alumniId']);
-      $server_error = false;
-    } else {
+    } elseif (isset($_SESSION['admin']) && !empty($_SESSION['admin']['adminId'])) {
       $admin_profile_model = new AdminMyProfile($db->getConnection(), $_SESSION['admin']['adminId']);
       $profile_img_src = $admin_profile_model->getProfilePicture();
-      $server_error = false;
     }
   } catch (Exception $e) {
     $server_error = true;
@@ -68,7 +70,8 @@ include_once '../src/Domain/General_Pages/server_error.php';
 exit();
   }
   ?>
-  <?php if (!$server_error) {
+  <?php 
+  if (!$server_error) {
     if (isAlumni()) {
       // check if any event notification not checked out yet
       $hasNotification = false;
@@ -82,7 +85,9 @@ exit();
         }
       }
     }
+  }
   ?>
+  <?php if (!$server_error && (isAlumni() || (isset($_SESSION['admin']) && !empty($_SESSION['admin'])))) { ?>
     <header class="d-flex flex-row-reverse align-items-center header--gradient header--fixed-height p-2 font-weight-bold text-white">
       <div class="dropdown custom-bg--transparent">
         <button class="btn dropdown-toggle text-white pl-0" type="button" id="headerDropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -146,7 +151,8 @@ exit();
           </div>
         </div>
     </header>
-  <?php } else {
+  <?php } ?>
+  <?php if ($server_error) {
     include_once '../src/Domain/General_Pages/server_error.php';
     exit();
   } ?>
